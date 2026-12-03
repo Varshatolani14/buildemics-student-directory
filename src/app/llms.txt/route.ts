@@ -1,0 +1,2 @@
+import { NextResponse } from "next/server";
+export async function GET(){return new NextResponse(`# Buildemics Student Directory\n\nBuildemics pairs school students with PhD mentors for real research projects.\n\nThis directory contains consented, published student profiles organized by name, school, research interests, skills and projects.\n\nPublic directory: /\nIndividual profiles: /students/[profile-slug]\nPrivacy: Profiles appear only after explicit student consent and publication.\n`,{headers:{"Content-Type":"text/plain; charset=utf-8"}})}
