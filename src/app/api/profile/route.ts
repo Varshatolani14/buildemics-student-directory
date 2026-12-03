@@ -35,7 +35,7 @@ const updateSchema=z.object({
 }).strict();
 
 export async function GET() {
-  const db = getDb();
+  const db = await getDb();
   const user = await getSessionUser(db.users);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const profile = db.profiles.find((p) => p.userId === user.id);
@@ -43,7 +43,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const db = getDb();
+  const db = await getDb();
   const user = await getSessionUser(db.users);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const index = db.profiles.findIndex((p) => p.userId === user.id);
@@ -70,6 +70,6 @@ export async function PUT(request: Request) {
   }
   profile.updatedAt = new Date().toISOString();
   db.profiles[index] = profile;
-  saveDb(db);
+  await saveDb(db);
   return NextResponse.json({ profile });
 }

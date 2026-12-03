@@ -10,7 +10,10 @@ export function heuristicExtract(text: string, existing?: StudentProfile): {
   const email = clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0];
   const urls = [...clean.matchAll(/https?:\/\/[^\s)]+/gi)].map((m) => m[0].replace(/[.,]$/, ""));
   const skillWords = ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Machine Learning", "Data Analysis", "SQL", "Java", "C++", "TensorFlow", "PyTorch"];
-  const skills = skillWords.filter((s) => new RegExp(`\\b${s.replace(".", "\\.")}\\b`, "i").test(clean));
+  const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const skills = skillWords.filter((skill) =>
+    new RegExp(`(?:^|\\W)${escapeRegex(skill)}(?=$|\\W)`, "i").test(clean),
+  );
   const nameMatch = clean.match(/\b[A-Z][a-z]+\s+[A-Z][a-z]+\b/);
   const gradeMatch = clean.match(/\b(?:Grade|Class)\s*[-:]?\s*(\d{1,2})\b/i);
   const schoolMatch = clean.match(/\b(?:School|College|University)\s*[-:]?\s*([A-Za-z][A-Za-z0-9 .,&'-]{2,80})/i);

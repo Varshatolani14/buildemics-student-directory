@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== "string" || password.length < 8) {
     return NextResponse.json({ error: "Enter a valid email and an 8-character password." }, { status: 400 });
   }
-  const db = getDb();
+  const db = await getDb();
   if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
     return NextResponse.json({ error: "An account already exists with this email." }, { status: 409 });
   }
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     extractedFields: {}, createdAt: now, updatedAt: now,
   };
   db.profiles.push(profile);
-  saveDb(db);
+  await saveDb(db);
   const response = NextResponse.json({ ok: true });
   response.cookies.set("buildemics_session", signSession(id), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 7 * 86400 });
   return response;

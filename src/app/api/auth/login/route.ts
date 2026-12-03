@@ -4,7 +4,7 @@ import { signSession, verifyPassword } from "@/lib/auth";
 
 export async function POST(request: Request) {
   const { email, password } = await request.json();
-  const db = getDb();
+  const db = await getDb();
   const user = db.users.find((u) => u.email.toLowerCase() === String(email).toLowerCase());
   if (!user || !verifyPassword(String(password || ""), user.passwordHash)) {
     return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });

@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
 import { getDb, saveDb } from "@/lib/store";
 import { getSessionUser } from "@/lib/auth";
 import { heuristicExtract } from "@/lib/extraction";
@@ -37,25 +35,12 @@ function validUrl(value: unknown) {
 }
 
 export async function POST() {
-  const db = getDb();
+  const db = await getDb();
   const user = await getSessionUser(db.users);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const profile = db.profiles.find((p) => p.userId === user.id);
   if (!profile) return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-  let text = "";
-  if (profile.resume?.storageKey) {
-    try {
-      const resumePath = path.join(process.cwd(), "data", "resumes", profile.resume.storageKey);
-      const buffer = fs.readFileSync(resumePath);
-      const pdfParse = await import("pdf-parse");
-      const parser = new pdfParse.PDFParse({ data: buffer });
-      const result = await parser.getText();
-      text = result.text;
-      await parser.destroy();
-    } catch {
-      return NextResponse.json({ error: "The PDF could not be read. It may be corrupt or password protected." }, { status: 422 });
-    }
-  }
+  const text = profile.resume?.extractedText || "";
   if (!text.trim() && profile.projects.length === 0) {
     return NextResponse.json({ error: "Upload a readable resume or add at least one project first." }, { status: 400 });
   }
@@ -138,6 +123,6 @@ export async function POST() {
     skills: { value: profile.skills, source: "Resume or project text", confidence: profile.skills.length ? "medium" : "low", reviewed: false },
   };
   profile.updatedAt = new Date().toISOString();
-  saveDb(db);
+  await saveDb(db);
   return NextResponse.json({ profile, sourceLength: text.length, mode });
 }

@@ -3,7 +3,7 @@ import { getDb } from "@/lib/store";
 
 export async function GET(_request:Request,{params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;
-  const profile=getDb().profiles.find((item)=>item.slug===slug&&item.isPublished&&item.hasPublicConsent);
+  const profile=(await getDb()).profiles.find((item)=>item.slug===slug&&item.isPublished&&item.hasPublicConsent);
   if(!profile) return new Response("Profile unavailable",{status:404});
   const name=profile.name||"Buildemics Student";
   const headline=profile.headline||"Student researcher";

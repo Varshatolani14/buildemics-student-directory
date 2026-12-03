@@ -52,7 +52,7 @@ export type StudentProfile = {
   isVerified: boolean;
   privacy: Record<PrivacyField, boolean>;
   extractedFields: Record<string, ExtractedField>;
-  resume?: { originalFilename: string; storageKey: string; status: string; uploadedAt: string };
+  resume?: { originalFilename: string; storageKey: string; extractedText?: string; status: string; uploadedAt: string };
   createdAt: string;
   updatedAt: string;
 };

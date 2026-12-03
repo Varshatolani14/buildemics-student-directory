@@ -6,7 +6,12 @@ import type { User } from "./types";
 const developmentSecret = "buildemics-local-development-secret";
 
 function getSecret() {
-  const secret = process.env.AUTH_SECRET || (process.env.NODE_ENV === "production" ? "" : developmentSecret);
+  const databaseSecret = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const secret = process.env.AUTH_SECRET || (
+    process.env.NODE_ENV === "production" && databaseSecret
+      ? crypto.createHmac("sha256", databaseSecret).update("buildemics-session-signing-v1").digest("hex")
+      : process.env.NODE_ENV === "production" ? "" : developmentSecret
+  );
   if (secret.length < 32) {
     throw new Error("AUTH_SECRET must be set to at least 32 characters.");
   }

@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
 import { getDb, saveDb } from "@/lib/store";
 import { getSessionUser } from "@/lib/auth";
-import fs from "node:fs";
-import path from "node:path";
 
 export async function POST(request: Request) {
-  const db = getDb();
+  const db = await getDb();
   const user = await getSessionUser(db.users);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const profile = db.profiles.find((p) => p.userId === user.id);
@@ -22,12 +20,33 @@ export async function POST(request: Request) {
   if (!bytes.subarray(0, 4).equals(Buffer.from("%PDF"))) {
     return NextResponse.json({ error: "This file is not a readable PDF." }, { status: 400 });
   }
-  const storageDir = path.join(process.cwd(), "data", "resumes");
-  fs.mkdirSync(storageDir, { recursive: true });
-  const storageKey = `${user.id}-${crypto.randomUUID()}.pdf`;
-  fs.writeFileSync(path.join(storageDir, storageKey), bytes);
-  profile.resume = { originalFilename: file.name, storageKey, status: "uploaded", uploadedAt: new Date().toISOString() };
+  let extractedText: string;
+  try {
+    const worker = await import("pdf-parse/worker");
+    const pdfParse = await import("pdf-parse");
+    pdfParse.PDFParse.setWorker(worker.getPath());
+    const parser = new pdfParse.PDFParse({
+      data: bytes,
+      CanvasFactory: worker.CanvasFactory,
+    });
+    try {
+      extractedText = (await parser.getText()).text.trim();
+    } finally {
+      await parser.destroy();
+    }
+  } catch (error) {
+    console.error("Resume PDF parsing failed.", error);
+    return NextResponse.json({ error: "The PDF could not be read. It may be corrupt or password protected." }, { status: 422 });
+  }
+  if (!extractedText) return NextResponse.json({ error: "No readable text was found in the PDF." }, { status: 422 });
+  profile.resume = {
+    originalFilename: file.name,
+    storageKey: "",
+    extractedText,
+    status: "uploaded",
+    uploadedAt: new Date().toISOString(),
+  };
   profile.updatedAt = new Date().toISOString();
-  saveDb(db);
+  await saveDb(db);
   return NextResponse.json({ ok: true, resume: profile.resume });
 }

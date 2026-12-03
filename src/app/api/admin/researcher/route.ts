@@ -11,11 +11,11 @@ export async function POST(request:Request){
   }
   let body:z.infer<typeof bodySchema>;
   try{body=bodySchema.parse(await request.json());}catch{return NextResponse.json({error:"Invalid admin request."},{status:400});}
-  const db=getDb();
+  const db=await getDb();
   const profile=db.profiles.find((item)=>item.slug===body.slug);
   if(!profile)return NextResponse.json({error:"Profile not found."},{status:404});
   profile.isBuildemicsResearcher=body.featured;
   profile.updatedAt=new Date().toISOString();
-  saveDb(db);
+  await saveDb(db);
   return NextResponse.json({ok:true,slug:profile.slug,isBuildemicsResearcher:profile.isBuildemicsResearcher});
 }

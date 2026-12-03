@@ -1,9 +1,12 @@
 import { getDb } from "@/lib/store";
 import Header from "@/components/Header";
 import AdminResearcherControl from "@/components/AdminResearcherControl";
+import { connection } from "next/server";
+export const instant = false;
 
-export default function IndexingPage(){
- const db=getDb();
+export default async function IndexingPage(){
+ await connection();
+ const db=await getDb();
  const publicProfiles=db.profiles.filter(p=>p.isPublished&&p.hasPublicConsent);
  const excluded=db.profiles.filter(p=>!p.isPublished||!p.hasPublicConsent);
  const missing=publicProfiles.filter(p=>!p.bio.trim()).length;

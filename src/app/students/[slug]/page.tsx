@@ -6,13 +6,15 @@ import Header from "@/components/Header";
 import ShareButton from "@/components/ShareButton";
 import { getSiteUrl } from "@/lib/site";
 import { getDb } from "@/lib/store";
-type Props = { params: Promise<{ slug: string }> };
-
+import { connection } from "next/server";
 export const instant = false;
 
+type Props = { params: Promise<{ slug: string }> };
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
-  const profile = getDb().profiles.find((p) => p.slug === slug && p.isPublished && p.hasPublicConsent);
+  const profile = (await getDb()).profiles.find((p) => p.slug === slug && p.isPublished && p.hasPublicConsent);
   if (!profile) return { title: "Profile unavailable" };
   const description = profile.bio || `${profile.name} — ${profile.headline}`;
   const site=getSiteUrl();
@@ -21,8 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProfilePage({ params }: Props) {
+  await connection();
   const { slug } = await params;
-  const db=getDb();
+  const db=await getDb();
   const profile=db.profiles.find((p)=>p.slug===slug&&p.isPublished&&p.hasPublicConsent);
   if(!profile) notFound();
   const jsonLd={
