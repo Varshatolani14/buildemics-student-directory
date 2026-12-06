@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export default function AdminResearcherControl(){
+export default function AdminResearcherControl({configured}:{configured:boolean}){
   const [slug,setSlug]=useState("");
   const [secret,setSecret]=useState("");
   const [featured,setFeatured]=useState(true);
@@ -13,6 +13,10 @@ export default function AdminResearcherControl(){
     const data=await response.json();
     setMessage(response.ok?"Researcher designation updated.":data.error||"Unable to update designation.");
   }
+  if(!configured)return <section className="admin-control" role="status">
+    <strong>Admin researcher designation</strong>
+    <p>Admin controls are disabled because ADMIN_SECRET is not configured. Set it in the server environment and restart the app to enable the protected designation control.</p>
+  </section>;
   return <form className="admin-control" onSubmit={submit}>
     <strong>Admin researcher designation</strong>
     <label>Profile slug<input value={slug} onChange={(event)=>setSlug(event.target.value)} placeholder="aarav-mehta" required/></label>

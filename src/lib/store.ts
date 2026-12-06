@@ -25,7 +25,6 @@ function demoProfiles(): StudentProfile[] {
   ];
   return demo.map((d, i) => {
     const slug = d[0].toLowerCase().replaceAll(" ", "-");
-    const featured = i < 3;
     return {
       id: `demo-profile-${i + 1}`, userId: `demo-user-${i + 1}`, slug, name: d[0],
       headline: d[1], bio: `Fictional student profile created to demonstrate a research-first public portfolio. Interests include ${d[3].toLowerCase()} and ${d[4].toLowerCase()}.`,
@@ -37,7 +36,7 @@ function demoProfiles(): StudentProfile[] {
       projects: [{ id: `demo-project-${i}`, title: d[1], description: `A fictional ${d[2].toLowerCase()} project demonstrating an end-to-end student portfolio.`, technologies: ["Python", d[2]], projectUrl: "https://example.com", public: true }],
       isPublished: true, hasPublicConsent: true, consentVersion: "1.0",
       consentedAt: "2026-12-01T09:00:00.000Z",
-      isBuildemicsResearcher: featured, isDemo: true, isVerified: false,
+      isBuildemicsResearcher: false, isDemo: true, isVerified: false,
       privacy: { school: true, grade: true, location: true, email: false, socialLinks: true },
       extractedFields: {}, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z",
     };

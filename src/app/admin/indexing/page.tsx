@@ -27,7 +27,7 @@ export default async function IndexingPage(){
      <div><b>Person JSON-LD</b><span>Server-rendered supported fields</span><em>Valid when profile fields exist</em></div>
      <div><b>Public metadata</b><span>Unique title, description and canonical URL</span><em>Configured</em></div>
     </div>
-    <AdminResearcherControl/>
+    <AdminResearcherControl configured={Boolean(process.env.ADMIN_SECRET?.trim())}/>
    </main>
   </>
  );

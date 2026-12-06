@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       CanvasFactory: worker.CanvasFactory,
     });
     try {
-      extractedText = (await parser.getText()).text.trim();
+      extractedText = (await parser.getText({ parseHyperlinks: true })).text.trim();
     } finally {
       await parser.destroy();
     }
